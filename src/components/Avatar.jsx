@@ -10,6 +10,7 @@ const REMOTE_LERP = 6
 
 export function Avatar({
   personality,
+  name,
   color,
   isLocal,
   position,        // [x, y, z] initial / remote target
@@ -20,6 +21,7 @@ export function Avatar({
   onArrived,
   onPositionUpdate,
 }) {
+  const displayName = name || personality
   const groupRef = useRef()
   const bodyRef = useRef()
 
@@ -147,17 +149,23 @@ export function Avatar({
       {/* ── Name tag (Billboard = always faces camera) ────────────────────── */}
       <Billboard position={[0, 2.1, 0]}>
         <Html center distanceFactor={8} style={{ pointerEvents: 'none', userSelect: 'none' }}>
-          <div style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: '#2d3436',
-            textShadow: '0 1px 4px rgba(255,255,255,0.9)',
-            whiteSpace: 'nowrap',
-            fontFamily: 'system-ui, sans-serif',
-          }}>
-            {personality}
-            {isLocal && (
-              <span style={{ color: '#74b9ff', fontWeight: 400, marginLeft: 5 }}>(you)</span>
+          <div style={{ textAlign: 'center', fontFamily: 'system-ui, sans-serif', pointerEvents: 'none' }}>
+            <div style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#2d3436',
+              textShadow: '0 1px 4px rgba(255,255,255,0.9)',
+              whiteSpace: 'nowrap',
+            }}>
+              {displayName}
+              {isLocal && (
+                <span style={{ color: '#74b9ff', fontWeight: 400, marginLeft: 5 }}>(you)</span>
+              )}
+            </div>
+            {name && name !== personality && (
+              <div style={{ fontSize: 10, color: '#636e72', textShadow: '0 1px 3px rgba(255,255,255,0.8)', marginTop: 1 }}>
+                {personality}
+              </div>
             )}
           </div>
         </Html>

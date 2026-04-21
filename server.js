@@ -93,7 +93,7 @@ io.on('connection', (socket) => {
   const personality = PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)]
   const color = AVATAR_COLORS[colorIndex++ % AVATAR_COLORS.length]
 
-  const me = { id: socket.id, position: [0, 0, 0], personality, color, emote: null }
+  const me = { id: socket.id, position: [0, 0, 0], personality, color, emote: null, name: personality }
 
   // 1. Send current room state to new player (before adding them)
   socket.emit('roomState', { players, myId: socket.id, myPlayer: me })
@@ -127,6 +127,34 @@ io.on('connection', (socket) => {
         dialogue: getAIResponse(to.personality, from.personality),
       })
     }
+  })
+
+  socket.on('setName', ({ name }) => {
+    if (!players[socket.id]) return
+    const trimmed = String(name).trim().slice(0, 24)
+    if (!trimmed) return
+    players[socket.id].name = trimmed
+    io.emit('playerUpdated', { id: socket.id, name: trimmed })
+  })
+
+  socket.on('setColor', ({ color }) => {
+    if (!players[socket.id]) return
+    if (!/^#[0-9a-fA-F]{6}$/.test(color)) return
+    players[socket.id].color = color
+    io.emit('playerUpdated', { id: socket.id, color })
+  })
+
+  socket.on('chatMessage', ({ text }) => {
+    if (!players[socket.id]) return
+    const trimmed = String(text).trim().slice(0, 200)
+    if (!trimmed) return
+    io.emit('chatMessage', {
+      id: Date.now() + socket.id,
+      playerId: socket.id,
+      name: players[socket.id].name || players[socket.id].personality,
+      color: players[socket.id].color,
+      text: trimmed,
+    })
   })
 
   socket.on('emote', ({ type }) => {
